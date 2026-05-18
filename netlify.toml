@@ -1,0 +1,42 @@
+# netlify.toml – Configuratie Edge Security
+# Bors Cristian | RC-251 | 15.05.2026
+
+# ── Redirectionare HTTP -> HTTPS (301 Permanent) ──────────────────────────────
+[[redirects]]
+  from    = "http://*"
+  to      = "https://:splat"
+  status  = 301
+  force   = true
+
+# ── Pagina 404 personalizata ──────────────────────────────────────────────────
+[[redirects]]
+  from   = "/*"
+  to     = "/404.html"
+  status = 404
+
+# ── Antete de Securitate pentru toate resursele ───────────────────────────────
+[[headers]]
+  for = "/*"
+
+  [headers.values]
+
+    # Blocarea iframe-urilor (previne Clickjacking)
+    X-Frame-Options = "DENY"
+
+    # Previne MIME Sniffing
+    X-Content-Type-Options = "nosniff"
+
+    # Filtru XSS pentru browsere mai vechi
+    X-XSS-Protection = "1; mode=block"
+
+    # HSTS – forteaza HTTPS timp de 1 an pe toate subdomeniile
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
+
+    # Content Security Policy – blocheaza scripturi externe neautorizate
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self';"
+
+    # Controleaza informatiile Referrer trimise la alte site-uri
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+    # Dezactiveaza functii browser periculoase
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
